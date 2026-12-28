@@ -17,14 +17,16 @@ const allowedOrigins = [
   "http://127.0.0.1:5173",
   "http://localhost:5500",
    "https://make-it-mine-ecommerce-frontend.vercel.app",
+   "https://make-it-mine-ecommerce.vercel.app",
   ...(process.env.FRONTEND_URLS
     ? process.env.FRONTEND_URLS.split(",").map((u) => u.trim().replace(/\/+$/, ""))
     : []),
 ];
 
 // Every Vercel deployment gets its own URL; accept all of this account's.
+// Vercel leaves the account name out when the URL would be too long.
 const vercelDeployment =
-  /^https:\/\/[a-z0-9-]+-bhavy1907-7852s-projects\.vercel\.app$/;
+  /^https:\/\/([a-z0-9-]+-bhavy1907-7852s-projects|make-it-mine-ecommerce-frontend-[a-z0-9]{9})\.vercel\.app$/;
 
 app.use(cors({
   origin: (origin, callback) => {
