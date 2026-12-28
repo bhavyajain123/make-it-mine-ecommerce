@@ -17,6 +17,7 @@ const allowedOrigins = [
   "http://127.0.0.1:5173",
   "http://localhost:5500",
    "https://make-it-mine-ecommerce-frontend.vercel.app",
+   "https://make-it-mine-ecommerce.vercel.app",
   ...(process.env.FRONTEND_URLS
     ? process.env.FRONTEND_URLS.split(",").map((u) => u.trim().replace(/\/+$/, ""))
     : []),
