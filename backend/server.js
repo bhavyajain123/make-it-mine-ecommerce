@@ -23,8 +23,9 @@ const allowedOrigins = [
 ];
 
 // Every Vercel deployment gets its own URL; accept all of this account's.
+// Vercel leaves the account name out when the URL would be too long.
 const vercelDeployment =
-  /^https:\/\/[a-z0-9-]+-bhavy1907-7852s-projects\.vercel\.app$/;
+  /^https:\/\/([a-z0-9-]+-bhavy1907-7852s-projects|make-it-mine-ecommerce-frontend-[a-z0-9]{9})\.vercel\.app$/;
 
 app.use(cors({
   origin: (origin, callback) => {
