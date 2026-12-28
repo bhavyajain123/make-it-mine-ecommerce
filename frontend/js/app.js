@@ -2,6 +2,7 @@
 
 "use strict";
 import { apiRequest, getToken } from "./api.js";
+import "./session.js";
 
 
 const $ = (selector, parent = document) =>

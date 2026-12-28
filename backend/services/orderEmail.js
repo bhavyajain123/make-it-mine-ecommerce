@@ -1,6 +1,9 @@
 const { Resend } = require("resend");
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+// Resend throws without a key, which would stop the whole server from starting.
+const resend = process.env.RESEND_API_KEY
+  ? new Resend(process.env.RESEND_API_KEY)
+  : null;
 
 const BRAND = {
   name: "MakeItMine",
@@ -258,6 +261,8 @@ async function sendOrderConfirmation(order, customerEmail) {
   // createdOrder may be a Mongoose document; convert to plain object
   const o = typeof order.toObject === "function" ? order.toObject() : order;
   const orderNumber = o.orderNumber || o.orderId || o._id;
+
+  if (!resend) throw new Error("RESEND_API_KEY is not set");
 
   const { data, error } = await resend.emails.send({
     from: "MakeItMine <onboarding@resend.dev>", // domain verify hone ke baad: orders@yourdomain.com

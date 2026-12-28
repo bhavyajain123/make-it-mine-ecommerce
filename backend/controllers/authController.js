@@ -105,7 +105,7 @@ exports.login = async(req,res)=>{
             email: email.trim().toLocaleLowerCase(),
         }).select("+password");
 
-        if(!user || !(await bcrypt.compare(password, user.password))){
+        if(!user || !user.password || !(await bcrypt.compare(password, user.password))){
             return res.status(401).json({
                 message:"email or password is invalid",
             });
@@ -187,7 +187,9 @@ exports.firebaseLogin = async (req, res) => {
           firebaseUid: decoded.uid,
           name: decoded.name || email.split("@")[0],
           email,
-          phone: decoded.phone_number || "",
+          phone:
+            decoded.phone_number ||
+            (typeof req.body?.phone === "string" ? req.body.phone.slice(0, 20) : ""),
           role: "user",
         });
       }
@@ -208,6 +210,12 @@ exports.firebaseLogin = async (req, res) => {
     });
   } catch (error) {
     console.error("Firebase login error:", error.message);
+
+    if (!String(error.code || "").startsWith("auth/")) {
+      return res.status(500).json({
+        message: "Login server error. Please try again later.",
+      });
+    }
 
     return res.status(401).json({
       message: "Firebase authentication failed",
