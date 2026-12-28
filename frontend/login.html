@@ -562,7 +562,7 @@
         <div class="form-group">
           <div class="form-label">
             <label for="password">Password</label>
-            <a href="forgot-password.html">Forgot password?</a>
+            <a href="#" data-reset-password>Forgot password?</a>
           </div>
 
           <div class="input-wrap">
@@ -588,7 +588,7 @@
             Remember me
           </label>
 
-          <a class="forgot" href="forgot-password.html">Need help?</a>
+          <a class="forgot" href="contact.html">Need help?</a>
         </div>
 
         <button type="submit" class="primary-button" id="loginButton">
@@ -626,6 +626,7 @@
   import {
     signInWithEmailAndPassword,
     signInWithPopup,
+    sendPasswordResetEmail,
     GoogleAuthProvider
   } from "firebase/auth";
 
@@ -639,6 +640,24 @@
       formMessage.textContent = message;
       formMessage.className = 'message show ' + type;
     }
+
+    document.querySelector("[data-reset-password]").addEventListener("click", async (event) => {
+      event.preventDefault();
+      const email = emailInput.value.trim();
+
+      if (!email || !emailInput.validity.valid) {
+        showMessage("Enter your email address first.", "error");
+        return;
+      }
+
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showMessage("If this email has an account, a reset link is on its way.", "success");
+      } catch (error) {
+        console.error("Password reset error:", error);
+        showMessage("Could not send the reset email. Please try again.", "error");
+      }
+    });
 
     document.getElementById('togglePassword').addEventListener('click', function () {
       const isPassword = passwordInput.type === 'password';

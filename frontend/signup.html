@@ -695,7 +695,39 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script>
+  <script type="module">
+    import { auth } from "./js/firebase-config.js";
+    import { exchangeToken } from "./js/session.js";
+    import {
+      createUserWithEmailAndPassword,
+      GoogleAuthProvider,
+      sendEmailVerification,
+      signInWithPopup,
+      updateProfile
+    } from "firebase/auth";
+
+    const signupErrors = {
+      "auth/email-already-in-use": "This email already has an account. Please log in.",
+      "auth/weak-password": "Please choose a stronger password.",
+      "auth/network-request-failed": "Network problem. Please try again.",
+      "auth/popup-closed-by-user": "Google sign-in was cancelled."
+    };
+
+    async function finishSignup(button, createUser, phone) {
+      button.disabled = true;
+
+      try {
+        const user = await createUser();
+        await exchangeToken(user, { phone });
+        showToast("Account created! Redirecting...");
+        location.href = "home.html";
+      } catch (error) {
+        console.error("Signup error:", error);
+        showToast(signupErrors[error.code] || error.message || "Signup failed.");
+        button.disabled = false;
+      }
+    }
+
     const form = document.getElementById("signupForm");
     const password = document.getElementById("password");
     const confirmPassword = document.getElementById("confirmPassword");
@@ -831,13 +863,27 @@
 
       
 
-      showToast(
-        "Form validated! Connect Firebase Auth or your backend to create your account."
+      finishSignup(
+        document.getElementById("createBtn"),
+        async () => {
+          const { user } = await createUserWithEmailAndPassword(
+            auth,
+            email,
+            password.value
+          );
+          await updateProfile(user, { displayName: `${firstName} ${lastName}` });
+          await sendEmailVerification(user).catch(() => {});
+          return user;
+        },
+        phone
       );
     });
 
-    document.getElementById("googleBtn").addEventListener("click", () => {
-      showToast("Google sign-in needs to be configured with Firebase Authentication.");
+    document.getElementById("googleBtn").addEventListener("click", event => {
+      finishSignup(
+        event.currentTarget,
+        async () => (await signInWithPopup(auth, new GoogleAuthProvider())).user
+      );
     });
   </script>
  <script type="module" src="js/app.js"></script>

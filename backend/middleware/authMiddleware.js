@@ -24,8 +24,18 @@ async function protect(req,res,next){
         req.user = user;
         next();
     }catch(error){
+        // A missing JWT_SECRET or a database problem is not the user's fault.
+        const badToken = Boolean(process.env.JWT_SECRET) &&
+            ["JsonWebTokenError","TokenExpiredError","NotBeforeError"].includes(error.name);
+
+        if(!badToken){
+            console.error("Auth check failed:", error.message);
+            return res.status(500).json({
+                message:"server authentication error",
+            });
+        }
         return res.status(401).json({
-            mesaage:"invalid token",
+            message:"invalid token",
         });
     }
 }
