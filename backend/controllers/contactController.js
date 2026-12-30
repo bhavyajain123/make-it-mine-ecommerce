@@ -1,4 +1,5 @@
 const ContactMessage = require("../models/ContactMessage");
+const { sendContactEmail, CONTACT_EMAIL } = require("../services/contactEmail");
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -31,7 +32,7 @@ exports.submitContact = async (req, res) => {
       return res.status(400).json({ message: "Please enter a valid phone number" });
     }
 
-    await ContactMessage.create({
+    const contact = await ContactMessage.create({
       name,
       email,
       phone,
@@ -39,6 +40,11 @@ exports.submitContact = async (req, res) => {
       orderNumber,
       message,
     });
+
+    // The message is already saved, so a mail problem must not fail the form.
+    sendContactEmail(contact)
+      .then(() => console.log("Contact message mailed to", CONTACT_EMAIL))
+      .catch((error) => console.error("Contact mail not sent:", error.message));
 
     return res.status(201).json({
       message: "Thank you! Your message has been sent. We'll get back to you soon.",
